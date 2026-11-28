@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#090b10"><title>QUANTUM AI GOLD</title>
+<style>
+:root{--bg:#090b10;--panel:#121722;--panel2:#192130;--line:#283244;--gold:#e5b84b;--muted:#8e9aab;--green:#2bd49a;--red:#ff6474;--white:#f2f5fa}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--white);font:14px system-ui,-apple-system,Segoe UI,sans-serif}
+header{padding:20px 17px 14px;background:linear-gradient(135deg,#171c28,#0b0e15);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:3}
+.brand{font-weight:900;letter-spacing:1.5px;color:var(--gold);font-size:17px}.sub{color:var(--muted);font-size:11px;margin-top:3px}
+main{padding:14px;max-width:680px;margin:auto}.row{display:flex;gap:10px}.between{justify-content:space-between;align-items:center}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:15px;padding:15px;margin-bottom:12px}
+.tag{border:1px solid var(--line);border-radius:30px;padding:5px 9px;color:var(--muted);font-size:10px}
+.price{font-size:30px;font-weight:800;letter-spacing:-1px}.muted{color:var(--muted)}.tiny{font-size:11px}
+.signal{font-size:27px;font-weight:900;letter-spacing:1px}.wait{color:var(--gold)}.buy{color:var(--green)}.sell{color:var(--red)}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:9px}.metric{background:var(--panel2);border-radius:11px;padding:11px}.metric b{display:block;font-size:16px;margin-top:5px}
+button,input{font:inherit}button{border:0;border-radius:10px;padding:12px 14px;background:var(--gold);color:#17130a;font-weight:800;cursor:pointer}
+button.secondary{background:var(--panel2);border:1px solid var(--line);color:var(--white)}
+input{width:100%;background:#0c111a;border:1px solid var(--line);color:var(--white);padding:11px;border-radius:9px;margin:6px 0 10px}
+canvas{width:100%;height:180px;background:#0c111a;border-radius:10px}
+.bar{height:7px;border-radius:9px;background:#293243;overflow:hidden;margin-top:7px}.bar span{display:block;height:100%;background:var(--gold)}
+.status{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--gold);margin-right:6px}
+footer{text-align:center;color:var(--muted);font-size:10px;padding:10px 20px 25px}
+</style>
+</head>
+<body>
+<header><div class="brand">◈ QUANTUM AI GOLD</div><div class="sub">LIVE XAUUSD PREDICTOR · ANDROID EDITION</div></header>
+<main>
+ <div class="row between" style="margin:4px 1px 12px"><span class="tag">EXNESS · XAUUSD</span><span class="tag" id="modeTag">DEMO DATA</span></div>
+ <section class="card">
+  <div class="row between"><span class="muted tiny">MARKET PRICE</span><span class="muted tiny" id="feedStatus"><i class="status"></i>Waiting for data</span></div>
+  <div class="price" id="price">—</div><div class="muted tiny" id="priceTime">Connect a data feed to begin</div>
+ </section>
+ <section class="card">
+  <div class="row between"><span class="muted tiny">NEXT M5 CANDLE PREDICTION</span><span class="tag" id="updated">Not evaluated</span></div>
+  <div class="signal wait" id="signal">WAIT</div>
+  <div class="muted" id="reason">No live candles connected. Prediction is disabled.</div>
+  <div class="grid" style="margin-top:13px">
+   <div class="metric"><span class="muted tiny">Bullish probability</span><b id="bull">—</b><div class="bar"><span id="bullBar" style="width:0%"></span></div></div>
+   <div class="metric"><span class="muted tiny">Bearish probability</span><b id="bear">—</b><div class="bar"><span id="bearBar" style="width:0%"></span></div></div>
+   <div class="metric"><span class="muted tiny">Predicted range low</span><b id="rangeLow">—</b></div>
+   <div class="metric"><span class="muted tiny">Predicted range high</span><b id="rangeHigh">—</b></div>
+  </div>
+ </section>
+ <section class="card">
+  <div class="row between"><b>LIVE CANDLE CHART</b><span class="tag">M5</span></div>
+  <canvas id="chart" width="620" height="220"></canvas>
+  <div class="row between tiny muted" style="margin-top:8px"><span>Trend: <b id="trend">Unknown</b></span><span>RSI(14): <b id="rsi">—</b></span><span>ATR(14): <b id="atr">—</b></span></div>
+ </section>
+ <section class="card">
+  <b>TRADE PLAN (SUGGESTION ONLY)</b>
+  <div class="grid" style="margin-top:10px">
+   <div class="metric"><span class="muted tiny">Entry reference</span><b id="entry">—</b></div>
+   <div class="metric"><span class="muted tiny">Stop loss</span><b id="sl">—</b></div>
+   <div class="metric"><span class="muted tiny">Take profit</span><b id="tp">—</b></div>
+   <div class="metric"><span class="muted tiny">Risk budget (0.5%)</span><b>$0.10</b></div>
+  </div>
+  <p class="tiny muted">No orders are placed. Confirm contract size, spread, tick value and minimum lot with Exness before using any suggested levels.</p>
+ </section>
+ <section class="card">
+  <b>CONNECT LIVE DATA</b>
+  <p class="tiny muted">Enter the HTTPS endpoint of your own secure backend. Expected response: JSON with a candles array containing time, open, high, low, close and volume.</p>
+  <label class="tiny muted">Backend URL</label><input id="endpoint" type="url" placeholder="https://your-secure-server.example/api/market">
+  <button id="connect">CONNECT</button> <button class="secondary" id="disconnect">DISCONNECT</button>
+  <p class="tiny muted" id="connectionMsg">No endpoint configured. This app will not invent live prices.</p>
+ </section>
+ <section class="card">
+  <b>MODEL VALIDATION</b>
+  <p class="tiny muted">75–80% win rate is a research target, not a promise. Display a verified score only after out-of-sample and forward testing with spread, slippage and a documented signal log.</p>
+  <div class="grid"><div class="metric"><span class="muted tiny">Verified win rate</span><b>Not measured</b></div><div class="metric"><span class="muted tiny">Signals tested</span><b>0</b></div></div>
+ </section>
+</main>
+<footer>QUANTUM AI GOLD v1.0 · Research tool only · Not financial advice</footer>
+<script>
+let timer=null, candles=[];
+const $=id=>document.getElementById(id);
+function fmt(x){return Number.isFinite(+x)?(+x).toFixed(2):"—"}
+function sma(a,n){return a.length<n?null:a.slice(-n).reduce((s,x)=>s+x,0)/n}
+function ema(a,n){if(a.length<n)return null;let k=2/(n+1),v=a.slice(0,n).reduce((s,x)=>s+x,0)/n;for(let i=n;i<a.length;i++)v=a[i]*k+v*(1-k);return v}
+function rsi(a,n=14){if(a.length<n+1)return null;let up=0,dn=0;for(let i=a.length-n;i<a.length;i++){let d=a[i]-a[i-1];if(d>0)up+=d;else dn-=d}return dn===0?100:100-100/(1+(up/n)/(dn/n))}
+function atr(cs,n=14){if(cs.length<n+1)return null;let tr=[];for(let i=1;i<cs.length;i++)tr.push(Math.max(cs[i].high-cs[i].low,Math.abs(cs[i].high-cs[i-1].close),Math.abs(cs[i].low-cs[i-1].close)));return sma(tr,n)}
+function draw(){let c=$("chart"),x=c.getContext("2d"),w=c.width,h=c.height;x.clearRect(0,0,w,h);x.strokeStyle="#222d3c";for(let i=1;i<5;i++){x.beginPath();x.moveTo(0,i*h/5);x.lineTo(w,i*h/5);x.stroke()}if(!candles.length)return;let a=candles.slice(-45),lo=Math.min(...a.map(v=>v.low)),hi=Math.max(...a.map(v=>v.high)),pad=(hi-lo)*.12||1;lo-=pad;hi+=pad;let dx=w/a.length,yy=p=>h-(p-lo)/(hi-lo)*h;for(let i=0;i<a.length;i++){let v=a[i],cx=i*dx+dx/2,up=v.close>=v.open;x.strokeStyle=up?"#2bd49a":"#ff6474";x.fillStyle=x.strokeStyle;x.beginPath();x.moveTo(cx,yy(v.high));x.lineTo(cx,yy(v.low));x.stroke();let top=yy(Math.max(v.open,v.close)),bh=Math.max(2,Math.abs(yy(v.open)-yy(v.close)));x.fillRect(cx-dx*.28,top,dx*.56,bh)}}
+function analyze(cs){
+ let closes=cs.map(c=>c.close),last=cs.at(-1),r=rsi(closes),a=atr(cs),fast=ema(closes,20),slow=ema(closes,50);
+ if(r===null||a===null||fast===null||slow===null){$("signal").textContent="WAIT";$("reason").textContent="Need at least 51 completed M5 candles for indicator warm-up.";return}
+ let bull=50,bear=50,trend=fast>slow?"Bullish":fast<slow?"Bearish":"Neutral";
+ if(fast>slow)bull+=12;else if(fast<slow)bear+=12;
+ if(r>55)bull+=10;if(r<45)bear+=10;
+ if(last.close>last.open)bull+=6;else if(last.close<last.open)bear+=6;
+ if(last.close>fast)bull+=8;else bear+=8;
+ bull=Math.min(90,bull);bear=100-bull;
+ let dir=bull>=65?"BUY":bear>=65?"SELL":"WAIT",cls=dir.toLowerCase();
+ $("signal").textContent=dir;$("signal").className="signal "+(dir==="WAIT"?"wait":cls);
+ $("reason").textContent=dir==="WAIT"?"Conditions are mixed. Wait for confirmation.":"Rule-based technical score only; not a calibrated probability or guaranteed prediction.";
+ $("bull").textContent=bull+"%";$("bear").textContent=bear+"%";$("bullBar").style.width=bull+"%";$("bearBar").style.width=bear+"%";
+ let width=a*0.8;$("rangeLow").textContent=fmt(last.close-width);$("rangeHigh").textContent=fmt(last.close+width);
+ $("entry").textContent=fmt(last.close);$("sl").textContent=dir==="BUY"?fmt(last.close-a*1.2):dir==="SELL"?fmt(last.close+a*1.2):"—";
+ $("tp").textContent=dir==="BUY"?fmt(last.close+a*2.4):dir==="SELL"?fmt(last.close-a*2.4):"—";
+ $("trend").textContent=trend;$("rsi").textContent=fmt(r);$("atr").textContent=fmt(a);$("updated").textContent="Candle closed";
+}
+async function poll(){let url=$("endpoint").value.trim();if(!url)return;try{let res=await fetch(url,{headers:{"Accept":"application/json"}});if(!res.ok)throw Error("HTTP "+res.status);let data=await res.json();if(!Array.isArray(data.candles))throw Error("Expected JSON candles array");candles=data.candles.map(c=>({time:c.time,open:+c.open,high:+c.high,low:+c.low,close:+c.close,volume:+(c.volume||0)})).filter(c=>[c.open,c.high,c.low,c.close].every(Number.isFinite));if(candles.length<2)throw Error("Not enough candle data");$("price").textContent=fmt(candles.at(-1).close);$("priceTime").textContent="Latest candle: "+(candles.at(-1).time||"time not supplied");$("feedStatus").innerHTML='<i class="status" style="background:#2bd49a"></i>Live feed connected';$("modeTag").textContent="LIVE DATA";$("connectionMsg").textContent="Connected. Analysis runs when a new completed candle is supplied.";draw();analyze(candles)}catch(e){$("feedStatus").textContent="Feed error";$("connectionMsg").textContent="Connection failed: "+e.message}}
+$("connect").onclick=()=>{if(!/^https:\/\//i.test($("endpoint").value.trim())){$("connectionMsg").textContent="Use a valid HTTPS backend URL.";return}if(timer)clearInterval(timer);poll();timer=setInterval(poll,30000);$("connectionMsg").textContent="Connected polling started. Backend should update only completed candles."};
+$("disconnect").onclick=()=>{if(timer)clearInterval(timer);timer=null;$("feedStatus").textContent="Disconnected";$("modeTag").textContent="NO LIVE DATA";$("connectionMsg").textContent="Disconnected."};
+</script>
+</body></html>
